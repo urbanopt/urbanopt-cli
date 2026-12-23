@@ -210,8 +210,12 @@ module URBANopt
             return '90.1-2007'
           elsif year_built <= 2013
             return '90.1-2010'
-          else
+          elsif year_built <= 2016
             return '90.1-2013'
+          elsif year_built <= 2019
+            return '90.1-2016'
+          else
+            return '90.1-2019'
           end
         end
       end
@@ -500,8 +504,10 @@ module URBANopt
               template = feature.template
 
               # can we override template with year_built info? (keeping same template family)
-              if building_hash.key?(:year_built) && !building_hash[:year_built].nil? && !feature.template.empty?
-                new_template = lookup_template_by_year_built(template, year_built)
+              # year_built is not in Building#to_hash, so read it from the raw feature properties
+              year_built = feature.feature_json.dig(:properties, :year_built)
+              if !year_built.nil? && !feature.template.empty?
+                new_template = lookup_template_by_year_built(template, year_built.to_i)
               elsif !feature.template.empty?
                 new_template = template
               end
